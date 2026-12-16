@@ -29,14 +29,14 @@ def complexity_tips(password):
 
 
 def breach_count(password):
-    digest = hashlib.sha1(password.encode()).hexdigest().upper()
+    digest = hashlib.sha1(password.encode(), usedforsecurity=False).hexdigest().upper()
     prefix, suffix = digest[:5], digest[5:]
     request = urllib.request.Request(
         f"https://api.pwnedpasswords.com/range/{prefix}",
         headers={"User-Agent": "password-strength-analyzer"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with urllib.request.urlopen(request, timeout=10) as response:  # nosec B310  
             lines = response.read().decode().splitlines()
     except OSError:
         return None
